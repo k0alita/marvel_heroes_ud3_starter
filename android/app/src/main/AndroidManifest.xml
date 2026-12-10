@@ -4,6 +4,7 @@
     <application android:label="MarvelHeroes UD3"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
+        android:usesCleartextTraffic="true"
         > <!-- RETO UD3 A3: habilitar tráfico HTTP local en application. -->
         <activity android:name=".MainActivity" android:exported="true"
             android:launchMode="singleTop" android:taskAffinity=""

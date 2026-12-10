@@ -41,7 +41,30 @@ class PeerService {
 
   // RETO UD3 A3: enviar JSON a la IPv4 de B y comprobar respuesta.
   Future<String> send(String ip, String heroId) async {
-    throw StateError('RETO UD3 A3: completar emisor Wi-Fi');
+    final host = ip.trim();
+    final address = InternetAddress.tryParse(host);
+    if (address == null || address.type != InternetAddressType.IPv4) {
+      throw Exception('Dirección no válida: $host');
+    }
+
+    final uri = Uri(scheme: 'http', host: host, port: 8765, path: '/hero');
+    final response = await _client
+      .post(
+        uri,
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({'hero_id': heroId}),
+      ).timeout(const Duration(seconds: 5));
+
+    if (response.statusCode != 200) {
+      throw Exception('No se pudo enviar el héroe: ${response.statusCode}');
+    }
+
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    if (decoded is! Map || decoded['ok'] != true || decoded['hero_id'] != heroId) {
+      throw StateError('Confirmación inválida para $heroId');
+    }
+
+    return 'Confirmado por el receptor: $heroId';
   }
 
   Future<void> close() async {
