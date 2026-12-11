@@ -14,21 +14,25 @@ class MotionPicker {
     _noEventTimer?.cancel();
     _subscription?.cancel();
 
+    // Si en 6 s no llega ningún evento (móvil sin sensor), cancela y avisa con error.
     _noEventTimer = Timer(const Duration(seconds: 6), () {
       stop();
       onError(TimeoutException('Sin medidas del acelerometro'));
     });
 
+    // Escucha el stream del acelerómetro lineal (sin gravedad), se cancela en stop() al salir.
     _subscription = userAccelerometerEventStream().listen(
         (event) {
           _noEventTimer?.cancel();
           _noEventTimer = null;
 
+          // Calcula la fuerza total del movimiento en los 3 ejes y descarta movimientos suaves (<= 14).
           final magnitude = sqrt(
             event.x * event.x + event.y * event.y + event.z * event.z,
           );
           if (magnitude <= 14) return;
 
+          // Espera al menos 2 segundos entre movimientos para no elegir varios héroes de golpe.
           final now = DateTime.now();
           if (_lastShake != null &&
               now
@@ -36,6 +40,7 @@ class MotionPicker {
                   .inMilliseconds <= 2000) {
             return;
           }
+          // Elige un héroe al azar del catálogo ya cargado en memoria.
           final catalog = getCatalog();
           if (catalog.isEmpty) return;
 

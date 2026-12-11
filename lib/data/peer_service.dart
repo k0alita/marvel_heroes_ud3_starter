@@ -41,12 +41,14 @@ class PeerService {
 
   // RETO UD3 A3: enviar JSON a la IPv4 de B y comprobar respuesta.
   Future<String> send(String ip, String heroId) async {
+    // Comprueba que la IP escrita es una IPv4 válida antes de intentar enviar nada.
     final host = ip.trim();
     final address = InternetAddress.tryParse(host);
     if (address == null || address.type != InternetAddressType.IPv4) {
       throw Exception('Dirección no válida: $host');
     }
 
+    // Envía un POST JSON con el hero_id al receptor HTTP con timeout de 5 segundos.
     final uri = Uri(scheme: 'http', host: host, port: 8765, path: '/hero');
     final response = await _client
       .post(
@@ -59,6 +61,7 @@ class PeerService {
       throw Exception('No se pudo enviar el héroe: ${response.statusCode}');
     }
 
+    // Verifica también que ok sea true y que el hero_id devuelto sea el mismo que enviamos.
     final decoded = jsonDecode(utf8.decode(response.bodyBytes));
     if (decoded is! Map || decoded['ok'] != true || decoded['hero_id'] != heroId) {
       throw StateError('Confirmación inválida para $heroId');

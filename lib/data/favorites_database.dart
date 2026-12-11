@@ -35,6 +35,7 @@ class FavoritesDatabase extends _$FavoritesDatabase {
   });
 
   // RETO UD3 A2: leer filas y reconstruir las fichas de Favoritos.
+  // Lee todas las filas de SQLite al abrir la app, la descripción va vacía porque se recupera del catálogo remoto si hay red.
   Future<List<HeroItem>> readFavorites() async {
     final rows = await select(favoriteHeroes).get();
     return rows.map((row) => HeroItem(
@@ -49,6 +50,7 @@ class FavoritesDatabase extends _$FavoritesDatabase {
   }
 
   // RETO UD3 A2: guarda los campos de la ficha remota, con heroId como clave.
+  // Inserta o actualiza por heroId (clave primaria) para no duplicar, imageUrl guarda solo la URL, no la imagen.
   Future<void> saveFavorite(HeroItem hero) async {
     await into(favoriteHeroes).insertOnConflictUpdate(
       FavoriteHeroesCompanion.insert(
@@ -62,6 +64,7 @@ class FavoritesDatabase extends _$FavoritesDatabase {
   }
 
   // RETO UD3 A2: elimina solo la fila correspondiente al ID.
+  // Borra únicamente la fila de ese heroId (el where evita borrar toda la tabla).
   Future<void> removeFavorite(String id) async {
     await (delete(favoriteHeroes)..where((tbl) => tbl.heroId.equals(id))).go();
   }
